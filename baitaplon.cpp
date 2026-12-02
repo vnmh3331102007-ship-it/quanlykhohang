@@ -498,8 +498,7 @@ public:
         }
         file.close();
     }
-       void nhapkho(const string &loaihang, const string &tenhang, int soluong, int hsd,
-                 const string &tenkho, int day, int ke, int tang, const string &mapallet)
+       void nhapkho(const string &loaihang, const string &tenhang, int soluong, int hsd, const string &tenkho, int day, int ke, int tang, const string &mapallet)
     {
         mathang *mh = themhoaclaymathang(loaihang, tenhang);
         mh->tongtonkho += soluong;
