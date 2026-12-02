@@ -472,43 +472,29 @@ public:
             string khodich = cols[9];
             string mapallet = cols[10];
             giaodich gd{" CHUA CO", loaihang, tenhang, loaigd, soluong, hsd};
-            if (loaigd == "NHAP")
+             if (loaigd == "NHAP")
             {
-                mathang *mh = themhoaclaymathang(loaihang, tenhang);
-                gd.mahang = mh->mahang;
-                mh->tongtonkho += soluong;
-                mh->dslohang.enqueue(soluong, hsd);
-                int idxkho = laychisokho(khodich);
-                if (idxkho != -1 && day >= 0 && day < 10 && ke >= 0 && ke < 10 && tang >= 0 && tang < 5)
-                {
-                    vitrikho[sokho][day][ke][tang] = mh->mahang;
-                }
-                chongpallet.push(mapallet);
+                nhapkho(loaihang, tenhang, soluong, hsd, khodich, day, ke, tang, mapallet);
             }
             else if (loaigd == "XUAT")
             {
-                mathang *mh = timmathang(loaihang, tenhang);
-                if (mh != nullptr)
-                {
-                    gd.mahang = mh->mahang;
-                    int thucxuat = mh->dslohang.dequeuefifo(soluong);
-                    mh->tongtonkho -= thucxuat;
-                }
+                xuatkho(loaihang, tenhang, soluong);
             }
             else if (loaigd == "DIEU_CHUYEN")
             {
                 mathang *mh = timmathang(loaihang, tenhang);
                 if (mh != nullptr)
-                    gd.mahang = mh->mahang;
-
-                int idxkhodich = laychisokho(khodich);
-                if (idxkhodich != -1 && day >= 0 && day < 10 && ke >= 0 && ke < 10 && tang >= 0 && tang < 5)
                 {
-                    vitrikho[idxkhodich][day][ke][tang] = mh->mahang;
+                    gd.mahang = mh->mahang;
+                    int idxkhodich = laychisokho(khodich);
+                    if (idxkhodich != -1 && day >= 0 && day < 10 && ke >= 0 && ke < 10 && tang >= 0 && tang < 5)
+                    {
+                        vitrikho[idxkhodich][day][ke][tang] = mh->mahang;
+                    }
                 }
+                lichsuundo.push(gd);
+                danhsachlichsu.pushback(gd);
             }
-            lichsuundo.push(gd);
-            danhsachlichsu.pushback(gd);
         }
         file.close();
     }
