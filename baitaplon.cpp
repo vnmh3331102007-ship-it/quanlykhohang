@@ -216,6 +216,20 @@ public:
             cnt++;
         }
     }
+ void intoanbolichsu()
+    {
+        cout << "\n=== TOAN BO LICH SU GIAO DICH (TONG: " << totalcount << ") ===\n";
+        lichsunode *curr = head;
+        int stt = 1;
+        while (curr != nullptr)
+        {
+            cout << stt++ << ". [" << curr->gd.loaigd << "] " << curr->gd.mahang
+                 << " (" << curr->gd.tenhang << " - " << curr->gd.loaihang
+                 << ") | SL: " << curr->gd.soluong << "\n";
+            curr = curr->next;
+        }
+    }
+};
 };
 class mathang
 {
@@ -498,6 +512,112 @@ public:
         }
         file.close();
     }
+       void nhapkho(const string &loaihang, const string &tenhang, int soluong, int hsd,
+                 const string &tenkho, int day, int ke, int tang, const string &mapallet)
+    {
+        mathang *mh = themhoaclaymathang(loaihang, tenhang);
+        mh->tongtonkho += soluong;
+        mh->dslohang.enqueue(soluong, hsd);
+
+        int idxkho = laychisokho(tenkho);
+        if (idxkho != -1 && day >= 0 && day < 10 && ke >= 0 && ke < 10 && tang >= 0 && tang < 5)
+        {
+            vitrikho[idxkho][day][ke][tang] = mh->mahang;
+        }
+        if (!mapallet.empty())
+        {
+            chongpallet.push(mapallet);
+        }
+
+        giaodich gd{mh->mahang, loaihang, tenhang, "NHAP", soluong, hsd};
+        lichsuundo.push(gd);
+        danhsachlichsu.pushback(gd);
+        cout << "-> Nhap kho thanh cong: " << mh->mahang << " (" << tenhang << ") | SL: " << soluong << "\n";
+    }
+    bool xuatkho(const string &loaihang, const string &tenhang, int soluong)
+    {
+        mathang *mh = timmathang(loaihang, tenhang);
+        if (mh == nullptr)
+        {
+            cout << "-> Loi: Khong tim thay mat hang [" << tenhang << "] trong nhom [" << loaihang << "]!\n";
+            return false;
+        }
+        if (mh->tongtonkho < soluong)
+        {
+            cout << "-> Loi: Ton kho khong du (Hien con: " << mh->tongtonkho << ", Can xuat: " << soluong << ")!\n";
+            return false;
+        }
+
+        int thucXuat = mh->dslohang.dequeuefifo(soluong);
+        mh->tongtonkho -= thucXuat;
+
+        giaodich gd{mh->mahang, loaihang, tenhang, "XUAT", thucXuat, 0};
+        lichsuundo.push(gd);
+        danhsachlichsu.pushback(gd);
+        cout << "-> Xuat kho thanh cong: " << mh->mahang << " (" << tenhang << ") | Da xuat: " << thucXuat << "\n";
+        return true;
+    }
+    mathang *timTheomaHangHash(const string &mahang) const
+    {
+        size_t gach1 = mahang.find('-');
+        if (gach1 == string::npos)
+            return nullptr;
+        size_t gach2 = mahang.find('-', gach1 + 1);
+        if (gach2 == string::npos)
+            return nullptr;
+
+        string tienTo = mahang.substr(0, gach1);
+        int bucket = stoi(mahang.substr(gach1 + 1, gach2 - gach1 - 1));
+        if (bucket < 0 || bucket >= nhomloaihang::hash_size)
+            return nullptr;
+        nhomloaihang *nhom = headloaihang;
+        while (nhom != nullptr)
+        {
+            if (nhom->tiento == tienTo)
+            {
+                mathang *curr = nhom->hashtable[bucket];
+                while (curr != nullptr)
+                {
+                    if (curr->mahang == mahang)
+                        return curr;
+                    curr = curr->next;
+                }
+                return nullptr;
+            }
+            nhom = nhom->next;
+        }
+        return nullptr;
+    }
+    void thempallet(const string &mapallet)
+    {
+        chongpallet.push(mapallet);
+        cout << "-> Da xep them pallet [" << mapallet << "] len dinh chong.\n";
+    }
+
+    void layPalletTrenCung()
+    {
+        if (chongpallet.empty())
+        {
+            cout << "-> Chong pallet dang rong, khong co gi de lay!\n";
+            return;
+        }
+        string plt = chongpallet.pop();
+        cout << "-> Da lay pallet tren cung ra khoi chong: " << plt << "\n";
+    }
+
+    void xemchongpallet(int soluongtop = 10)
+    {
+        chongpallet.hienthitop(soluongtop);
+    }
+    void xemLichSuGanNhat(int k = 10)
+    {
+        danhsachlichsu.ingiaodichcuoi(k);
+    }
+
+    void xemToanBoLichSu()
+    {
+        danhsachlichsu.intoanbolichsu(); 
+    }              
     int dijkstra(const string &khonguon, const string &khodich, string &chuoilotrinh)
     {
         int src = laychisokho(khonguon);
