@@ -314,29 +314,34 @@ private:
         }
         return -1;
     }
-    void quicksortmathang(mathang *a[], int l, int r)
-    {
-        int i = l, j = r;
-        string pivot = a[l / 2 + r / 2]->mahang;
-        while (i <= j)
-        {
-            while (a[i]->mahang < pivot)
-                i++;
-            while (a[j]->mahang > pivot)
-                j--;
-            if (i <= j)
-            {
-                mathang *tmp = a[i];
-                a[i] = a[j];
-                a[j] = tmp;
-                i++;
-                j--;
-            }
+void merge(mathang* arr[], int left, int mid, int right) {
+    int n1 = mid - left + 1;
+    int n2 = right - mid;
+    mathang** L = new mathang*[n1];
+    mathang** R = new mathang*[n2];
+    for (int i = 0; i < n1; i++) L[i] = arr[left + i];
+    for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];
+    int i = 0, j = 0, k = left;
+    while (i < n1 && j < n2) {
+        if (L[i]->mahang <= R[j]->mahang) {
+            arr[k++] = L[i++];
+        } else {
+            arr[k++] = R[j++];
         }
-        if (l < j)
-            quicksortmathang(a, l, j);
-        if (i < r)
-            quicksortmathang(a, i, r);
+    }
+    while (i < n1) arr[k++] = L[i++];
+    while (j < n2) arr[k++] = R[j++];
+    delete[] L;
+    delete[] R;
+}
+void mergeSort(mathang* arr[], int left, int right) {
+    if (left < right) {
+        int mid = left + (right - left) / 2;
+        mergeSort(arr, left, mid);
+        mergeSort(arr, mid + 1, right);
+        merge(arr, left, mid, right);
+    }
+}
     }
 
 public:
