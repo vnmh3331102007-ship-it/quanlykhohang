@@ -1,794 +1,337 @@
-#include <iostream>
-#include <fstream>
-#include <sstream>
-#include <string>
+
+#include "cautruc.h"
+#include "queuelohang.h"
+#include "palletstack.h"
+#include "undostack.h"
+#include "lichsudoublylist.h"
+#include "mathangnhomloaihang.h"
+#include "quanlykho.h"
+#include <vector>
+
 using namespace std;
-struct lohang
+string nhapChuoi(const string &loiNhac, bool choPhepRong = false)
 {
-    int soluong;
-    int hansudung;
-    lohang *next;
-};
-class queuelohang
-{
-private:
-    lohang *frontnode;
-    lohang *rearnode;
-
-public:
-    queuelohang() : frontnode(nullptr), rearnode(nullptr) {}
-    bool empty()
+    while (true)
     {
-        return frontnode == nullptr;
-    }
-    void enqueue(int sl, int hsd)
-    {
-        lohang *node = new lohang{sl, hsd, nullptr};
-        if (empty())
+        cout << loiNhac;
+        string s;
+        if (!getline(cin, s))
         {
-            frontnode = rearnode = node;
+            cout << "\nKet thuc nhap lieu. Tam biet!\n";
+            exit(0);
         }
+        size_t a = s.find_first_not_of(" \t\r");
+        if (a == string::npos)
+            s.clear();
         else
-        {
-            rearnode->next = node;
-            rearnode = node;
-        }
-    }
-    int dequeuefifo(int soluongcanxuat)
-    {
-        int daxuat = 0;
-        while (!empty() && soluongcanxuat > 0)
-        {
-            if (frontnode->soluong <= soluongcanxuat)
-            {
-                daxuat += frontnode->soluong;
-                soluongcanxuat -= frontnode->soluong;
-                lohang *temp = frontnode;
-                frontnode = frontnode->next;
-                if (frontnode == nullptr)
-                    rearnode = nullptr;
-                delete temp;
-            }
-            else
-            {
-                frontnode->soluong -= soluongcanxuat;
-                daxuat += soluongcanxuat;
-                soluongcanxuat = 0;
-            }
-        }
-        return daxuat;
-    }
-    int demsaphethan(int nguongngay)
-    {
-        int tong = 0;
-        lohang *cur = frontnode;
-        while (cur != nullptr)
-        {
-            if (cur->hansudung > 0 && cur->hansudung <= nguongngay)
-            {
-                tong += cur->soluong;
-            }
-            cur = cur->next;
-        }
-        return tong;
-    }
-};
-struct palletnode
-{
-    string mapallet;
-    palletnode *next;
-};
-class palletstack
-{
-private:
-    palletnode *topnode;
-    int count;
-
-public:
-    palletstack() : topnode(nullptr), count(0) {}
-    bool empty()
-    {
-        return topnode == nullptr;
-    }
-    int size() { return count; }
-    void push(const string &plt)
-    {
-        if (plt.empty())
-            return;
-        topnode = new palletnode{plt, topnode};
-        count++;
-    }
-    string pop()
-    {
-        if (empty())
-            return "";
-        palletnode *temp = topnode;
-        string val = temp->mapallet;
-        topnode = topnode->next;
-        delete temp;
-        count--;
-        return val;
-    }
-    void hienthitop(int k)
-    {
-        cout << "\n-- top" << k << "pallet tren cung (tong:" << count << ")---\n";
-        palletnode *cur = topnode;
-        int i = 0;
-        while (cur != nullptr && i < k)
-        {
-            cout << "[" << i + 1 << "]" << cur->mapallet << "\n";
-            cur = cur->next;
-            i++;
-        }
-    }
-};
-struct giaodich
-{
-    string mahang;
-    string loaihang;
-    string tenhang;
-    string loaigd;
-    int soluong;
-    int hansudung;
-};
-struct undonode
-{
-    giaodich gd;
-    undonode *next;
-};
-class undostack
-{
-private:
-    undonode *topnode;
-
-public:
-    undostack() : topnode(nullptr) {}
-    bool empty()
-    {
-        return topnode == nullptr;
-    }
-    void push(const giaodich &gd)
-    {
-        topnode = new undonode{gd, topnode};
-    }
-    bool pop(giaodich &outgd)
-    {
-        if (empty())
-            return false;
-        undonode *temp = topnode;
-        outgd = temp->gd;
-        topnode = topnode->next;
-        delete temp;
-        return true;
-    }
-};
-struct lichsunode
-{
-    giaodich gd;
-    lichsunode *pre;
-    lichsunode *next;
-};
-class lichsudoublylist
-{
-private:
-    lichsunode *head;
-    lichsunode *tail;
-    int totalcount;
-
-public:
-    lichsudoublylist() : head(nullptr), tail(nullptr), totalcount(0) {}
-    int getcount()
-    {
-        return totalcount;
-    }
-    void pushback(const giaodich &gd)
-    {
-        lichsunode *node = new lichsunode{gd, tail, nullptr};
-        if (tail != nullptr)
-            tail->next = node;
-        else
-            head = node;
-        tail = node;
-        totalcount++;
-    }
-    void popback()
-    {
-        if (tail == nullptr)
-            return;
-        lichsunode *temp = tail;
-        tail = tail->pre;
-        if (tail != nullptr)
-            tail->next = nullptr;
-        else
-            head = nullptr;
-        delete temp;
-        totalcount--;
-    }
-    void ingiaodichcuoi(int k)
-    {
-        cout << "\n===" << k << "GIAO DICH GAN NHAT (TONG:" << totalcount << ")===\n";
-        lichsunode *cur = tail;
-        int cnt = 0;
-        while (cur != nullptr && cnt < k)
-        {
-            cout << totalcount - cnt << ".[" << cur->gd.loaigd << "]" << cur->gd.mahang << "(" << cur->gd.tenhang << "-" << cur->gd.loaihang << ")| SL: " << cur->gd.soluong << "\n";
-            cur = cur->pre;
-            cnt++;
-        }
-    }
- void intoanbolichsu()
-    {
-        cout << "\n=== TOAN BO LICH SU GIAO DICH (TONG: " << totalcount << ") ===\n";
-        lichsunode *curr = head;
-        int stt = 1;
-        while (curr != nullptr)
-        {
-            cout << stt++ << ". [" << curr->gd.loaigd << "] " << curr->gd.mahang
-                 << " (" << curr->gd.tenhang << " - " << curr->gd.loaihang
-                 << ") | SL: " << curr->gd.soluong << "\n";
-            curr = curr->next;
-        }
-    }
-};
-};
-class mathang
-{
-public:
-    string mahang;
-    string loaihang;
-    string tenhang;
-    int tongtonkho;
-    queuelohang dslohang;
-    mathang *next;
-    mathang(string ma, string loai, string ten) : mahang(ma), loaihang(loai), tenhang(ten), tongtonkho(0), next(nullptr) {}
-};
-class nhomloaihang
-{
-public:
-    static const int hash_size = 31;
-    string tenloai;
-    string tiento;
-    mathang *hashtable[hash_size];
-    nhomloaihang *next;
-    nhomloaihang(string loai, string pre) : tenloai(loai), tiento(pre), next(nullptr)
-    {
-        for (int i = 0; i < hash_size; i++)
-        {
-            hashtable[i] = nullptr;
-        }
-    }
-};
-class quanlykho
-{
-private:
-    nhomloaihang *headloaihang;
-    palletstack chongpallet;
-    undostack lichsuundo;
-    lichsudoublylist danhsachlichsu;
-    static const int sokho = 4;
-    string vitrikho[sokho][10][10][5];
-    static const int inf = 999999;
-    string tencackho[sokho];
-    int bandokho[sokho][sokho];
-    string taotientoloaihang(const string &loaihang)
-    {
-        string pre = "";
-        bool laykitutiep = true;
-        for (size_t i = 0; i < loaihang.length(); i++)
-        {
-            char c = loaihang[i];
-            if (c == '_' || c == ' ')
-            {
-                laykitutiep = true;
-            }
-            else if (laykitutiep)
-            {
-                if (c >= 'a' && c <= 'z')
-                    c = c - 'a' + 'A';
-                pre += c;
-                laykitutiep = false;
-            }
-        }
-        return pre.empty() ? "XX" : pre;
-    }
-    int hashtenhang(const string &tenhang)
-    {
-        unsigned int h = 0;
-        for (size_t i = 0; i < tenhang.length(); i++)
-        {
-            h = (h * 31 + (unsigned char)tenhang[i]) % nhomloaihang::hash_size;
-        }
-        return (int)h;
-    }
-    string dinhdangmahang(const string &tiento, int bucketidx, int stttrongbucket)
-    {
-        string bstr = (bucketidx < 10 ? "0" : "") + to_string(bucketidx);
-        return tiento + "-" + bstr + "-" + to_string(stttrongbucket);
-    }
-    int laychisokho(const string &tenkho) const
-    {
-        for (int i = 0; i < sokho; i++)
-        {
-            if (tencackho[i] == tenkho)
-                return i;
-        }
-        return -1;
-    }
-void merge(mathang* arr[], int left, int mid, int right) {
-    int n1 = mid - left + 1;
-    int n2 = right - mid;
-    mathang** L = new mathang*[n1];
-    mathang** R = new mathang*[n2];
-    for (int i = 0; i < n1; i++) L[i] = arr[left + i];
-    for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];
-    int i = 0, j = 0, k = left;
-    while (i < n1 && j < n2) {
-        if (L[i]->mahang <= R[j]->mahang) {
-            arr[k++] = L[i++];
-        } else {
-            arr[k++] = R[j++];
-        }
-    }
-    while (i < n1) arr[k++] = L[i++];
-    while (j < n2) arr[k++] = R[j++];
-    delete[] L;
-    delete[] R;
-}
-void mergeSort(mathang* arr[], int left, int right) {
-    if (left < right) {
-        int mid = left + (right - left) / 2;
-        mergeSort(arr, left, mid);
-        mergeSort(arr, mid + 1, right);
-        merge(arr, left, mid, right);
+            s = s.substr(a, s.find_last_not_of(" \t\r") - a + 1);
+        if (choPhepRong || !s.empty())
+            return s;
+        cout << "Khong duoc de trong. Vui long nhap lai!\n";
     }
 }
-    }
 
-public:
-    quanlykho() : headloaihang(nullptr)
-    {
-        for (int kidx = 0; kidx < sokho; kidx++)
-            for (int d = 0; d < 10; d++)
-                for (int k = 0; k < 10; k++)
-                    for (int t = 0; t < 5; t++)
-                        vitrikho[sokho][k][t][d] = "TRONG";
-        tencackho[0] = "KHO_A";
-        tencackho[1] = "KHO_B";
-        tencackho[2] = "KHO_C";
-        tencackho[3] = "KHO_D";
-        int initgraph[sokho][sokho] = {
-            {0, 10, 25, 30},
-            {10, 0, 12, 15},
-            {25, 12, 0, 8},
-            {30, 15, 8, 0}};
-        for (int i = 0; i < sokho; i++)
-            for (int j = 0; j < sokho; j++)
-                bandokho[i][j] = initgraph[i][j];
-    }
-    nhomloaihang *layhoactaonhomloai(const string &loaihang)
-    {
-        nhomloaihang *cur = headloaihang;
-        while (cur != nullptr)
-        {
-            if (cur->tenloai == loaihang)
-                return cur;
-            cur = cur->next;
-        }
-        nhomloaihang *nhommoi = new nhomloaihang(loaihang, taotientoloaihang(loaihang));
-        nhommoi->next = headloaihang;
-        headloaihang = nhommoi;
-        return nhommoi;
-    }
-    mathang *themhoaclaymathang(const string &loaihang, const string &tenhang)
-    {
-        nhomloaihang *nhom = layhoactaonhomloai(loaihang);
-        int bucket = hashtenhang(tenhang);
-        int countinbucket = 0;
-        mathang *cur = nhom->hashtable[bucket];
-        while (cur != nullptr)
-        {
-            if (cur->tenhang == tenhang)
-                return cur;
-            countinbucket++;
-            cur = cur->next;
-        }
-        string matusinh = dinhdangmahang(nhom->tiento, bucket, countinbucket);
-        mathang *mh = new mathang(matusinh, loaihang, tenhang);
-        mh->next = nhom->hashtable[bucket];
-        nhom->hashtable[bucket] = mh;
-        return mh;
-    }
-    mathang *timmathang(const string &loaihang, const string &tenhang)
-    {
-        nhomloaihang *nhom = headloaihang;
-        while (nhom != nullptr)
-        {
-            if (nhom->tenloai == loaihang)
-            {
-                int bucket = hashtenhang(tenhang);
-                mathang *cur = nhom->hashtable[bucket];
-                while (cur != nullptr)
-                {
-                    if (cur->tenhang == tenhang)
-                        return cur;
-                    cur = cur->next;
-                }
-                return nullptr;
-            }
-            nhom = nhom->next;
-        }
-        return nullptr;
-    }
-    mathang *timtheotiento(const string &tiento, const string &tenhang)
-    {
-        int bucket = hashtenhang(tenhang);
-        nhomloaihang *nhom = headloaihang;
-        while (nhom != nullptr)
-        {
-            if (nhom->tiento == tiento)
-            {
-                mathang *cur = nhom->hashtable[bucket];
-                while (cur != nullptr)
-                {
-                    if (cur->tenhang == tenhang)
-                        return cur;
-                    cur = cur->next;
-                }
-                return nullptr;
-            }
-            nhom = nhom->next;
-        }
-        return nullptr;
-    }
-    void
-    docfildecsv(const string &filename)
-    {
-        ifstream file(filename);
-        if (!file.is_open())
-        {
-            cout << "Khong mo duoc file:" << filename << "\n";
-            return;
-        }
+bool docSo(const string &s, int &n)
+{
+    istringstream in(s);
+    char du;
+    return (in >> n) && !(in >> du);
+}
 
-        string line;
-        getline(file, line);
-        while (getline(file, line))
-        {
-            if (line.empty())
-                continue;
-            stringstream ss(line);
-            string cols[12];
-            int colcount = 0;
-            while (colcount < 12 && getline(ss, cols[colcount], ','))
-            {
-                colcount++;
-            }
-            if (colcount < 11)
-                continue;
-            string loaihang = cols[0];
-            string tenhang = cols[1];
-            string loaigd = cols[2];
-            int soluong = stoi(cols[3]);
-            int hsd = stoi(cols[4]);
-            int day = stoi(cols[5]);
-            int ke = stoi(cols[6]);
-            int tang = stoi(cols[7]);
-            string khonguon = cols[8];
-            string khodich = cols[9];
-            string mapallet = cols[10];
-            giaodich gd{" CHUA CO", loaihang, tenhang, loaigd, soluong, hsd};
-             if (loaigd == "NHAP")
-            {
-                nhapkho(loaihang, tenhang, soluong, hsd, khodich, day, ke, tang, mapallet);
-            }
-            else if (loaigd == "XUAT")
-            {
-                xuatkho(loaihang, tenhang, soluong);
-            }
-            else if (loaigd == "DIEU_CHUYEN")
-            {
-                mathang *mh = timmathang(loaihang, tenhang);
-                if (mh != nullptr)
-                {
-                    gd.mahang = mh->mahang;
-                    int idxkhodich = laychisokho(khodich);
-                    if (idxkhodich != -1 && day >= 0 && day < 10 && ke >= 0 && ke < 10 && tang >= 0 && tang < 5)
-                    {
-                        vitrikho[idxkhodich][day][ke][tang] = mh->mahang;
-                    }
-                }
-                lichsuundo.push(gd);
-                danhsachlichsu.pushback(gd);
-            }
-        }
-        file.close();
-    }
-       void nhapkho(const string &loaihang, const string &tenhang, int soluong, int hsd, const string &tenkho, int day, int ke, int tang, const string &mapallet)
+int nhapSo(const string &loiNhac, int minVal, int maxVal = INT_MAX)
+{
+    while (true)
     {
-        mathang *mh = themhoaclaymathang(loaihang, tenhang);
-        mh->tongtonkho += soluong;
-        mh->dslohang.enqueue(soluong, hsd);
-
-        int idxkho = laychisokho(tenkho);
-        if (idxkho != -1 && day >= 0 && day < 10 && ke >= 0 && ke < 10 && tang >= 0 && tang < 5)
-        {
-            vitrikho[idxkho][day][ke][tang] = mh->mahang;
-        }
-        if (!mapallet.empty())
-        {
-            chongpallet.push(mapallet);
-        }
-
-        giaodich gd{mh->mahang, loaihang, tenhang, "NHAP", soluong, hsd};
-        lichsuundo.push(gd);
-        danhsachlichsu.pushback(gd);
-        cout << "-> Nhap kho thanh cong: " << mh->mahang << " (" << tenhang << ") | SL: " << soluong << "\n";
+        int n;
+        if (docSo(nhapChuoi(loiNhac), n) && n >= minVal && n <= maxVal)
+            return n;
+        cout << "Vui long nhap so nguyen trong khoang " << minVal << " - " << maxVal << ".\n";
     }
-    bool xuatkho(const string &loaihang, const string &tenhang, int soluong)
+}
+
+string chonKho(const string &loiNhac)
+{
+    cout << "\n1. KHO_A   2. KHO_B   3. KHO_C   4. KHO_D\n";
+    const string tenKho[] = {"KHO_A", "KHO_B", "KHO_C", "KHO_D"};
+    return tenKho[nhapSo(loiNhac, 1, 4) - 1];
+}
+
+void inMatHang(const mathang *mh)
+{
+    if (!mh)
     {
-        mathang *mh = timmathang(loaihang, tenhang);
-        if (mh == nullptr)
+        cout << "Khong tim thay mat hang. Kiem tra lai thong tin!\n";
+        return;
+    }
+    cout << "Ma hang: " << mh->mahang << "\nLoai hang: " << mh->loaihang
+         << "\nTen hang: " << mh->tenhang << "\nTong ton kho: " << mh->tongtonkho << "\n";
+}
+
+// Mang con tro chi lam bo dem cho Quick Sort va Binary Search cua nhom.
+vector<mathang *> layDanhSach(quanlykho &kho)
+{
+    vector<mathang *> a(64);
+    while (true)
+    {
+        int n = kho.laymangdasapxep(a.data(), static_cast<int>(a.size()));
+        if (n < static_cast<int>(a.size()))
         {
-            cout << "-> Loi: Khong tim thay mat hang [" << tenhang << "] trong nhom [" << loaihang << "]!\n";
+            a.resize(n);
+            return a;
+        }
+        if (a.size() > static_cast<size_t>(INT_MAX / 2))
+            throw runtime_error("Danh sach qua lon.");
+        a.resize(a.size() * 2);
+    }
+}
+
+// Kiem tra CSV truoc khi goi ham docfildecsv co san.
+// Chi nhan NHAP/XUAT; DIEU_CHUYEN chua co logic ton kho tung kho.
+bool kiemTraCSV(const string &path)
+{
+    ifstream f(path);
+    string line;
+    if (!f || !getline(f, line))
+    {
+        cout << "Khong mo duoc file hoac file rong.\n";
+        return false;
+    }
+    int dong = 1;
+    while (getline(f, line))
+    {
+        ++dong;
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+        if (line.empty())
+            continue;
+        istringstream in(line + ",");
+        vector<string> c;
+        string field;
+        while (getline(in, field, ','))
+            c.push_back(field);
+        int sl, hsd, day, ke, tang;
+        bool ok = c.size() == 11;
+        if (ok)
+        {
+            ok = !c[0].empty() && !c[1].empty() &&
+                 (c[2] == "NHAP" || c[2] == "XUAT") &&
+                 docSo(c[3], sl) && sl > 0 && docSo(c[4], hsd) && hsd >= 0 &&
+                 docSo(c[5], day) && day >= 0 && day <= 9 &&
+                 docSo(c[6], ke) && ke >= 0 && ke <= 9 &&
+                 docSo(c[7], tang) && tang >= 0 && tang <= 4;
+            if (ok && c[2] == "NHAP")
+                ok = c[9] == "KHO_A" || c[9] == "KHO_B" || c[9] == "KHO_C" || c[9] == "KHO_D";
+        }
+        if (!ok || line.find('"') != string::npos)
+        {
+            cout << "CSV khong hop le tai dong " << dong
+                 << ". Chi ho tro 11 cot, NHAP/XUAT, khong co dau ngoac kep.\n";
             return false;
         }
-        if (mh->tongtonkho < soluong)
-        {
-            cout << "-> Loi: Ton kho khong du (Hien con: " << mh->tongtonkho << ", Can xuat: " << soluong << ")!\n";
-            return false;
-        }
-
-        int thucXuat = mh->dslohang.dequeuefifo(soluong);
-        mh->tongtonkho -= thucXuat;
-
-        giaodich gd{mh->mahang, loaihang, tenhang, "XUAT", thucXuat, 0};
-        lichsuundo.push(gd);
-        danhsachlichsu.pushback(gd);
-        cout << "-> Xuat kho thanh cong: " << mh->mahang << " (" << tenhang << ") | Da xuat: " << thucXuat << "\n";
-        return true;
     }
-    mathang *timTheomaHangHash(const string &mahang) const
-    {
-        size_t gach1 = mahang.find('-');
-        if (gach1 == string::npos)
-            return nullptr;
-        size_t gach2 = mahang.find('-', gach1 + 1);
-        if (gach2 == string::npos)
-            return nullptr;
+    return true;
+}
 
-        string tienTo = mahang.substr(0, gach1);
-        int bucket = stoi(mahang.substr(gach1 + 1, gach2 - gach1 - 1));
-        if (bucket < 0 || bucket >= nhomloaihang::hash_size)
-            return nullptr;
-        nhomloaihang *nhom = headloaihang;
-        while (nhom != nullptr)
+void inMenu()
+{
+    cout << "\n======================================================\n"
+         << "            HE THONG QUAN LY KHO HANG - DSA\n"
+         << "======================================================\n"
+         << "  1. Nhap hang vao kho (Queue + Hash Table)\n"
+         << "  2. Xuat hang theo FIFO\n"
+         << "  3. Xem ton kho theo nhom hang\n"
+         << "  4. Tim mat hang theo loai va ten\n"
+         << "  5. Tim mat hang theo ma (Hash Table)\n"
+         << "  6. Sap xep danh sach theo ma (Quick Sort)\n"
+         << "  7. Tim ma hang (Binary Search)\n"
+         << "  8. Xep pallet len chong (Push)\n"
+         << "  9. Lay pallet tren cung (Pop - LIFO)\n"
+         << " 10. Xem chong pallet\n"
+         << " 11. Xem so do vi tri luu tru\n"
+         << " 12. Canh bao ton kho thap / sap het han\n"
+         << " 13. Xem giao dich gan nhat\n"
+         << " 14. Xem toan bo lich su giao dich\n"
+         << " 15. Hoan tac phieu gan nhat (ban thu nghiem)\n"
+         << " 16. Tim duong dieu chuyen ngan nhat (Dijkstra)\n"
+         << " 17. Nhap giao dich tu file CSV\n"
+         << " 18. Huong dan su dung\n"
+         << "  0. Thoat chuong trinh\n"
+         << "======================================================\n";
+}
+
+void huongDan()
+{
+    cout << "\n=== HUONG DAN SU DUNG ===\n"
+         << "- Nhap so tu 0 den 18 de chon chuc nang.\n"
+         << "- Nen dung ten khong dau, viet nhat quan (VD: Thuc_pham, Sua hop).\n"
+         << "- Ma hang do he thong tu sinh, xem o muc 3.\n"
+         << "- Han su dung: so ngay con lai luc nhap, 0 = khong theo doi HSD.\n"
+         << "  Ban cai dat hien tai khong tu giam HSD theo ngay thuc te.\n"
+         << "- Vi tri: day 0-9, ke 0-9, tang 0-4.\n"
+         << "- Ton kho la tong cua ca 4 kho, chua tach theo tung kho.\n"
+         << "- Muc 15 chi mo phong hoan tac so luong, chua khoi phuc dung lo/vi tri/pallet.\n"
+         << "- Muc 16 chi tim lo trinh, khong thay doi ton kho.\n"
+         << "- Muc 17 doc CSV 11 cot, chi NHAP/XUAT; doc lai file se lap giao dich.\n"
+         << "- Du lieu luu trong RAM, se mat khi thoat.\n";
+}
+
+int main()
+{
+    quanlykho kho;
+    cout << "Chao mung ban den voi he thong quan ly kho hang!\n";
+    cout << "Kho ban dau rong. Chon muc 1 de nhap hang, muc 17 de nap CSV mau.\n";
+    huongDan();
+    while (true)
+    {
+        inMenu();
+        int chon = nhapSo("Moi ban chon chuc nang: ", 0, 18);
+        try
         {
-            if (nhom->tiento == tienTo)
+            switch (chon)
             {
-                mathang *curr = nhom->hashtable[bucket];
-                while (curr != nullptr)
-                {
-                    if (curr->mahang == mahang)
-                        return curr;
-                    curr = curr->next;
-                }
-                return nullptr;
-            }
-            nhom = nhom->next;
-        }
-        return nullptr;
-    }
-    void thempallet(const string &mapallet)
-    {
-        chongpallet.push(mapallet);
-        cout << "-> Da xep them pallet [" << mapallet << "] len dinh chong.\n";
-    }
-
-    void layPalletTrenCung()
-    {
-        if (chongpallet.empty())
-        {
-            cout << "-> Chong pallet dang rong, khong co gi de lay!\n";
-            return;
-        }
-        string plt = chongpallet.pop();
-        cout << "-> Da lay pallet tren cung ra khoi chong: " << plt << "\n";
-    }
-
-    void xemchongpallet(int soluongtop = 10)
-    {
-        chongpallet.hienthitop(soluongtop);
-    }
-    void xemLichSuGanNhat(int k = 10)
-    {
-        danhsachlichsu.ingiaodichcuoi(k);
-    }
-
-    void xemToanBoLichSu()
-    {
-        danhsachlichsu.intoanbolichsu(); 
-    }              
-    int dijkstra(const string &khonguon, const string &khodich, string &chuoilotrinh)
-    {
-        int src = laychisokho(khonguon);
-        int dest = laychisokho(khodich);
-        if (src == -1 || dest == -1)
-            return -1;
-        int dist[sokho], parent[sokho];
-        bool visited[sokho];
-        for (int i = 0; i < sokho; i++)
-        {
-            dist[i] = inf;
-            visited[i] = false;
-            parent[i] = -1;
-        }
-        dist[src] = 0;
-        for (int count = 0; count < sokho - 1; count++)
-        {
-            int u = -1, minD = inf;
-            for (int i = 0; i < sokho; i++)
+            case 1:
             {
-                if (!visited[i] && dist[i] < minD)
+                cout << "\n=== NHAP HANG VAO KHO ===\n";
+                string loai = nhapChuoi("Nhap loai hang: ");
+                string ten = nhapChuoi("Nhap ten mat hang: ");
+                mathang *mh = kho.timmathang(loai, ten);
+                if (mh && mh->tongtonkho == INT_MAX)
                 {
-                    minD = dist[i];
-                    u = i;
+                    cout << "Ton kho da dat gioi han so nguyen.\n";
+                    break;
                 }
-            }
-            if (u == -1)
+                int sl = nhapSo("Nhap so luong: ", 1, mh ? INT_MAX - mh->tongtonkho : INT_MAX);
+                int hsd = nhapSo("So ngay con lai cua HSD (0 = khong theo doi): ", 0);
+                string tenkho = chonKho("Chon kho nhap (1-4): ");
+                int day = nhapSo("Nhap day (0-9): ", 0, 9);
+                int ke = nhapSo("Nhap ke (0-9): ", 0, 9);
+                int tang = nhapSo("Nhap tang (0-4): ", 0, 4);
+                string pallet = nhapChuoi("Nhap ma pallet (Enter neu khong co): ", true);
+                kho.nhapkho(loai, ten, sl, hsd, tenkho, day, ke, tang, pallet);
                 break;
-            visited[u] = true;
-            for (int v = 0; v < sokho; v++)
+            }
+            case 2:
             {
-                if (!visited[v] && bandokho[u][v] != inf && dist[u] + bandokho[u][v] < dist[v])
+                cout << "\n=== XUAT HANG FIFO ===\n";
+                string loai = nhapChuoi("Nhap loai hang: ");
+                string ten = nhapChuoi("Nhap ten mat hang: ");
+                int sl = nhapSo("Nhap so luong can xuat: ", 1);
+                kho.xuatkho(loai, ten, sl);
+                break;
+            }
+            case 3:
+                cout << "\n=== TON KHO THEO NHOM ===\n";
+                if (layDanhSach(kho).empty())
+                    cout << "Chua co mat hang.\n";
+                else
+                    kho.intonkhotheonhom();
+                break;
+            case 4:
+            {
+                string loai = nhapChuoi("Nhap dung loai hang da dang ky: ");
+                string ten = nhapChuoi("Nhap dung ten mat hang: ");
+                inMatHang(kho.timmathang(loai, ten));
+                break;
+            }
+            case 5:
+                inMatHang(kho.timTheomaHangHash(nhapChuoi("Nhap ma hang (xem muc 3): ")));
+                break;
+            case 6:
+            {
+                auto a = layDanhSach(kho);
+                cout << "\n=== DANH SACH SAP XEP TANG DAN THEO MA ===\n";
+                if (a.empty())
+                    cout << "Chua co mat hang.\n";
+                for (size_t i = 0; i < a.size(); ++i)
+                    cout << i + 1 << ". " << a[i]->mahang << " | " << a[i]->loaihang
+                         << " | " << a[i]->tenhang << " | Ton: " << a[i]->tongtonkho << '\n';
+                break;
+            }
+            case 7:
+            {
+                string ma = nhapChuoi("Nhap ma hang can tim: ");
+                auto a = layDanhSach(kho);
+                int i = kho.binarysearchtheoma(a.data(), static_cast<int>(a.size()), ma);
+                inMatHang(i == -1 ? nullptr : a[i]);
+                break;
+            }
+            case 8:
+                kho.thempallet(nhapChuoi("Nhap ma pallet can xep: "));
+                break;
+            case 9:
+                kho.layPalletTrenCung();
+                break;
+            case 10:
+                kho.xemchongpallet(nhapSo("Nhap so pallet tren cung muon xem: ", 1));
+                break;
+            case 11:
+            {
+                string tenkho = chonKho("Chon kho muon xem (1-4): ");
+                kho.inSoDoDay(tenkho, nhapSo("Nhap day muon xem (0-9): ", 0, 9));
+                break;
+            }
+            case 12:
+            {
+                int ton = nhapSo("Canh bao neu ton kho nho hon (VD 100): ", 0);
+                int hsd = nhapSo("Canh bao neu HSD con toi da bao nhieu ngay (VD 15): ", 0);
+                kho.kiemtracanhbao(ton, hsd);
+                cout << "Da kiem tra xong. Neu khong co dong canh bao, khong co hang thoa nguong.\n";
+                break;
+            }
+            case 13:
+                kho.xemLichSuGanNhat(nhapSo("Nhap so giao dich gan nhat muon xem: ", 1));
+                break;
+            case 14:
+                kho.xemToanBoLichSu();
+                break;
+            case 15:
+                cout << "Luu y: chi mo phong hoan tac so luong, chua dam bao FIFO/HSD/vi tri/pallet.\n";
+                if (nhapSo("Tiep tuc? (1 = co, 0 = huy): ", 0, 1))
                 {
-                    dist[v] = dist[u] + bandokho[u][v];
-                    parent[v] = u;
+                    if (kho.hoantacphieugannhat())
+                        cout << "Da thuc hien hoan tac theo cai dat hien tai.\n";
+                    else
+                        cout << "Khong co giao dich de hoan tac.\n";
                 }
-            }
-        }
-        int path[sokho], plen = 0, cur = dest;
-        while (cur != -1)
-        {
-            path[plen++] = cur;
-            cur = parent[cur];
-        }
-        chuoilotrinh = "";
-        for (int i = plen - 1; i >= 0; i--)
-        {
-            chuoilotrinh += tencackho[path[i]];
-            if (i > 0)
-                chuoilotrinh += "->";
-        }
-        return dist[dest];
-    }
-    int laymangdasapxep(mathang *outa[], int maxcap)
-    {
-        int n = 0;
-        nhomloaihang *nhom = headloaihang;
-        while (nhom != nullptr)
-        {
-            for (int i = 0; i < nhomloaihang::hash_size; i++)
+                break;
+            case 16:
             {
-                mathang *cur = nhom->hashtable[i];
-                while (cur != nullptr && n < maxcap)
+                string nguon = chonKho("Chon kho nguon: ");
+                string dich = chonKho("Chon kho dich: ");
+                string lotrinh;
+                int d = kho.dijkstra(nguon, dich, lotrinh);
+                if (d < 0 || d == 999999)
+                    cout << "Khong tim thay lo trinh.\n";
+                else
+                    cout << "Lo trinh ngan nhat: " << lotrinh << "\nTong trong so: " << d << '\n';
+                cout << "Chi tinh duong di, chua thuc hien dieu chuyen hang.\n";
+                break;
+            }
+            case 17:
+            {
+                cout << "CSV 11 cot: loaihang,tenhang,loaigd,soluong,hsd,day,ke,tang,khonguon,khodich,mapallet\n"
+                     << "Chi ho tro NHAP/XUAT. Moi lan nap se cong them giao dich.\n";
+                string file = nhapChuoi("Nhap duong dan CSV (Enter = dulieu_mau.csv): ", true);
+                if (file.empty())
+                    file = "dulieu_mau.csv";
+                if (kiemTraCSV(file) && nhapSo("Nap vao du lieu hien tai? (1 = co, 0 = huy): ", 0, 1))
                 {
-                    outa[n++] = cur;
-                    cur = cur->next;
+                    kho.docfildecsv(file);
+                    cout << "Da doc CSV. Xem thong bao tung giao dich o tren.\n";
                 }
+                break;
             }
-            nhom = nhom->next;
-        }
-        if (n > 1)
-        {
-            quicksortmathang(outa, 0, n - 1);
-        }
-        return n;
-    }
-    int binarysearchtheoma(mathang *a[], int n, const string &macantim)
-    {
-        int l = 0, r = n - 1;
-        while (l <= r)
-        {
-            int m = l / 2 + r / 2;
-            if (a[m]->mahang == macantim)
-                return m;
-            if (a[m]->mahang < macantim)
-                l = m + 1;
-            else
-                r = m - 1;
-        }
-        return -1;
-    }
-    void kiemtracanhbao(int nguongtonthap = 100, int nguonhethanngay = 15)
-    {
-        cout << "\n=== CANH BAO TON KHO THAP VA SAP HET HAN===\n";
-        nhomloaihang *nhom = headloaihang;
-        while (nhom != nullptr)
-        {
-            for (int i = 0; i < nhomloaihang::hash_size; i++)
-            {
-                mathang *cur = nhom->hashtable[i];
-                while (cur != nullptr)
-                {
-                    if (cur->tongtonkho < nguongtonthap)
-                    {
-                        cout << "[TON THAP]" << cur->mahang << "(" << cur->tenhang << ") -CON:" << cur->tongtonkho << "\n";
-                    }
-                    int slhethan = cur->dslohang.demsaphethan(nguonhethanngay);
-                    if (slhethan > 0)
-                    {
-                        cout << "[HETHAN]" << cur->mahang << "(" << cur->tenhang << ")-CO" << slhethan << "SP HAN <=" << nguonhethanngay << " NGAY\n";
-                    }
-                    cur - cur->next;
-                }
-            }
-            nhom = nhom->next;
-        }
-    }
-    bool hoantacphieugannhat()
-    {
-        giaodich gd;
-        if (!lichsuundo.pop(gd))
-            return false;
-        mathang *mh = timmathang(gd.loaihang, gd.tenhang);
-        if (mh != nullptr)
-        {
-            if (gd.loaigd == "NHAP")
-            {
-                int datru = mh->dslohang.dequeuefifo(gd.soluong);
-                mh->tongtonkho -= datru;
-            }
-            else if (gd.loaigd == "XUAT")
-            {
-                mh->tongtonkho += gd.soluong;
-                mh->dslohang.enqueue(gd.soluong, gd.hansudung);
+            case 18:
+                huongDan();
+                break;
+            case 0:
+                cout << "Cam on ban da su dung chuong trinh. Du lieu RAM khong duoc luu lai.\n";
+                return 0;
             }
         }
-        danhsachlichsu.popback();
-        return true;
-    }
-    void intonkhotheonhom()
-    {
-        nhomloaihang *nhom = headloaihang;
-        while (nhom != nullptr)
+        catch (const exception &e)
         {
-            cout << "\n[NHOM:" << nhom->tenloai << "| TIEN TO:" << nhom->tiento << "]\n";
-            for (int i = 0; i < nhomloaihang::hash_size; i++)
-            {
-                mathang *cur = nhom->hashtable[i];
-                while (cur != nullptr)
-                {
-                    cout << "-" << cur->mahang << "|" << cur->tenhang << "| TON:" << cur->tongtonkho << "\n";
-                    cur = cur->next;
-                }
-            }
-            nhom = nhom->next;
+            cout << "Khong the thuc hien thao tac: " << e.what() << '\n';
         }
     }
-    void inSoDoDay(const string &tenkho, int day) const
-    {
-        int idxkho = laychisokho(tenkho);
-        if (idxkho == -1)
-        {
-            cout << "Khong tim thay kho: " << tenkho << "\n";
-            return;
-        }
-        if (day < 0 || day >= 10)
-        {
-            cout << "So day khong hop le (0 -> 9)!\n";
-            return;
-        }
-
-        cout << "\n=== SO DO VI TRI LUU TRU [" << tencackho[idxkho] << " - DAY " << day << "] ===\n";
-        for (int k = 0; k < 5; k++)
-        { // In 5 kệ đầu (hoặc sửa thành k < 10 để in đủ 10 kệ)
-            cout << "  Ke " << k << ": ";
-            for (int t = 0; t < 5; t++)
-            {
-                cout << "[T" << t << ": " << vitrikho[idxkho][day][k][t] << "] ";
-            }
-            cout << "\n";
-        }
-    }
-};
-int main() {}
+}
